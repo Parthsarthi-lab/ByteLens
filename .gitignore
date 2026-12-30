@@ -1,0 +1,32 @@
+# Build directories
+build/
+build-*/
+out/
+tmp/
+CMakeFiles/
+
+# CMake generated files
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+build.ninja
+.ninja_*
+
+# Compiled files
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+
+# Temporary files
+*.log
+*.tmp
+
+# Local configuration
+.vscode/
+.env
+.env.*
+
+# Archives
+*.zip

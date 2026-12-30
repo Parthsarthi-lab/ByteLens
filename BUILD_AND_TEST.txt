@@ -1,0 +1,89 @@
+ByteLens 0.1.0 | Build, test and run on Windows
+================================================
+
+Requirements and verified versions
+----------------------------------
+Use a matching 64-bit MinGW kit for Qt 6 Widgets and Qt Test, a C++17
+compiler, CMake 3.21 or later, and Ninja. The following versions were
+verified together on Windows 11.
+
+  Qt Widgets and Qt Test    6.12.1  (mingw_64)
+  MinGW-w64 GCC             15.1.0  (x86_64-w64-mingw32)
+  CMake and CTest           3.30.5
+  Ninja                     1.12.1
+
+1. Set up PowerShell
+--------------------
+Open PowerShell in the directory containing CMakeLists.txt. Run the
+commands below in the same window. Adjust the Qt and compiler folders
+if your kit differs. The PATH change applies only to this session.
+
+$qt = 'C:\Qt\6.12.1\mingw_64'
+$tools = 'C:\Qt\Tools'
+$env:Path = "$qt\bin;$tools\mingw1510_64\bin;$tools\CMake_64\bin;$tools\Ninja;$env:Path"
+
+2. Configure and compile
+------------------------
+Run each command in order. Stop if a command fails.
+
+cmake -S . -B build -G Ninja "-DCMAKE_PREFIX_PATH=$qt" -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build --parallel 3
+
+3. Run both automated suites
+----------------------------
+ctest --test-dir build --output-on-failure
+
+A successful run reports two passing CTest suites. The editor suite has
+seven substantive cases and the offscreen window suite has six. Each
+Qt Test log also counts one initialization and one cleanup routine.
+
+Optional detailed logs
+Run these commands to rerun both suites and write build\core.txt and
+build\gui.txt. Existing logs with those names will be replaced.
+
+Push-Location build
+.\editor_tests.exe -o core.txt,txt
+.\window_tests.exe -platform offscreen -o gui.txt,txt
+Pop-Location
+
+4. Start ByteLens
+-----------------
+Run the following command to open the file chooser.
+
+.\build\ByteLens.exe
+
+5. Open a sample or create a disposable test file
+-------------------------------------------------
+Run the commands from the project root after building ByteLens.
+
+A. Open an existing sample from ByteLens-Submission.zip
+
+The extracted ZIP includes the six-byte file samples\sample bytes.bin.
+Open it directly to inspect the HEX values 00 20 41 5C 7F FF.
+
+.\build\ByteLens.exe ".\samples\sample bytes.bin"
+
+To inspect all 256 byte values in order from 00 to FF, open the second
+sample instead.
+
+.\build\ByteLens.exe ".\samples\verification sample.bin"
+
+B. Create a disposable test file for editing
+
+The following commands create or overwrite build\sample bytes.bin with
+the same six bytes. Both files in samples\ remain unchanged.
+
+$testFile = Join-Path $PWD 'build\sample bytes.bin'
+[System.IO.File]::WriteAllBytes($testFile, [byte[]](0, 32, 65, 92, 127, 255))
+.\build\ByteLens.exe "$testFile"
+
+In the disposable file, change HEX 41 to 42 at offset 00000002 and press
+Enter. BIN should show 01000010 and CHAR should show B. Press Ctrl+S,
+then reopen the disposable file with the following command.
+
+.\build\ByteLens.exe "$testFile"
+
+Confirm that the saved bytes are 00 20 42 5C 7F FF. The original sample
+in samples\sample bytes.bin should still contain 41 at offset 00000002.
+
+
